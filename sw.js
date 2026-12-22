@@ -1,4 +1,4 @@
-const C='runway-1',A=['./','manifest.webmanifest','icon-180.png','icon-512.png'];
+const C='runway-2',A=['./','manifest.webmanifest','gabarito.woff2','gabarito-ext.woff2','icon-180.png','icon-512.png'];
 addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(A)))});
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('runway-')).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 // Network first so updates arrive; the saved copy is used offline.
