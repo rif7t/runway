@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My runway</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-512.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Runway"><meta name="theme-color" content="#1746c7"><meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1122);--ink:light-dark(#141a2b,#eef1fa);--mute:light-dark(#56607a,#a3adc6);--blue:light-dark(#1746c7,#8fb0ff);--hero:light-dark(#1746c7,#102c80);--tar:#1b2130;--hot:light-dark(#d63c10,#ff8259);--fire:#ff6a38;--pane:light-dark(#edf1fd,#182040);--line:light-dark(#cdd6ee,#2f3a60)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+h1,h2,h3{line-height:1.12;margin:0;font-weight:800}h1{font-size:clamp(30px,8vw,46px)}h2{font-size:23px;margin:34px 0 6px}h3{font-size:19px}p{margin:6px 0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:46px;padding:4px 16px 0;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-weight:700}
+button.pri{background:var(--hero);border-color:var(--hero);color:#fff}button.txt{border:0;background:none;color:var(--blue);padding:4px 4px 0;text-decoration:underline;text-underline-offset:3px}
+input,select,textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:9px 11px}textarea{min-height:84px}
+a{color:var(--blue)}:focus-visible{outline:3px solid var(--fire);outline-offset:2px}
+.wrap{max-width:780px;margin:0 auto;padding:0 16px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1 1 150px}.sm{font-size:14.5px}.mute{color:var(--mute)}[hidden]{display:none!important}
+.card{background:var(--pane);border-radius:12px;padding:16px;margin:10px 0}.late{color:var(--hot);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero);color:#fff;padding:26px 0 24px}
+.hero p{color:#dbe5ff}.hero button{background:#fff;color:#1746c7;border-color:#fff;margin-top:12px}
+.strip{position:relative;margin-top:22px;padding-top:34px}
+.plane{position:absolute;top:0;left:2px;width:46px;height:32px}
+.cells{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));height:62px;background:var(--tar);border-block:3px solid #fff}
+.cells div{position:relative;overflow:hidden}.cells i{position:absolute;inset:0 auto 0 0;display:block}
+.cells .pay{background:#fff}.cells .sav{background:var(--fire)}
+.cells div::after{content:"";position:absolute;left:22%;right:22%;top:50%;height:4px;margin-top:-2px;background:#8d98b5}
+.mons,.keys{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));font-size:13px;text-align:center;margin-top:6px}
+.keys{font-weight:700;font-size:14px;margin-top:2px;text-align:left}.keys span{border-top:3px solid;padding-top:4px;margin-right:3px;white-space:nowrap}
+#note{background:var(--pane);border-radius:8px;padding:10px 12px;margin-top:14px}
+</style>
+<header class="hero"><div class="wrap">
+  <h1 id="hd">My runway</h1>
+  <p id="sub">Loading your numbers…</p>
+  <div id="strip"></div>
+</div></header>
+<div class="wrap"><p id="note" role="status" hidden></p></div>
+
+<style>
+.now{border:2.5px solid var(--hero);background:var(--bg)}.now h3{font-size:24px;margin:6px 0 12px}
+.slot{font-weight:700;color:var(--blue);font-size:15px}.done h3{text-decoration:line-through;text-decoration-thickness:2px;color:var(--mute)}
+.goal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin:14px 0}.goal b:last-of-type{font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;height:12px;background:var(--line);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}
+.big{font-size:clamp(20px,6vw,36px);font-weight:800;line-height:1.1}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 2px}.chips button{flex:none}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}
+.tick{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+input[type=checkbox]{width:24px;height:24px;min-height:24px;flex:none;accent-color:#1746c7}input[type=range]{padding:0;border:0;accent-color:var(--fire)}
+</style>
+<main class="wrap" id="view"></main>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:4}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0}
+nav button{border:0;border-radius:0;min-height:62px;background:none;color:var(--mute);padding:4px 2px 0;font-size:15px}
+nav [aria-current]{color:var(--blue);box-shadow:inset 0 4px 0 var(--fire)}
+</style>
+<nav aria-label="Sections"><div class="wrap"><button data-x="nav" data-id="today">Today</button><button data-x="nav" data-id="pipeline">Pipeline</button><button data-x="nav" data-id="money">Money</button><button data-x="nav" data-id="ready">Layoff</button></div></nav>
+
+<style>
+#focus{position:fixed;inset:0;background:var(--tar);color:#fff;z-index:8;overflow:auto;display:grid;align-content:center;padding:24px 20px}
+#focus>div{max-width:560px;margin:0 auto;width:100%}
+#clock{font-size:clamp(84px,27vw,170px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:18px 0 6px}
+#focus .track{height:10px;background:#3b445c;margin:0 0 22px}#fbar{height:100%;background:var(--fire);width:0}
+#focus h2{margin:0;font-size:26px}#focus p{color:#c5cee4}#focus input{background:#2a3247;border-color:#56617f;color:#fff}
+#focus button{background:transparent;color:#fff;border-color:#7d89a8}#focus button.pri{background:var(--fire);border-color:var(--fire);color:#1b2130}
+#modal{position:fixed;inset:0;background:rgba(8,12,26,.6);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+#mb{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+#mb h2{margin-top:0}#mb label{display:block;font-weight:700;margin:14px 0 4px}
+@media(min-width:600px){#modal{align-items:center}#mb{border-radius:14px}}
+</style>
+<div id="focus" role="dialog" aria-modal="true" aria-label="Focus session" hidden><div>
+  <h2 id="ft"></h2><p id="fw"></p><div id="clock">25:00</div><div class="track"><div id="fbar"></div></div>
+  <form id="parkf"><label for="park">Something pulling at you? Park it and carry on.</label><div class="row" style="margin-top:6px"><input id="park" class="grow" autocomplete="off" placeholder="Check that message later" style="width:auto"><button>Park it</button></div></form>
+  <p id="fp" role="status"></p>
+  <div class="row" style="margin-top:22px"><button class="pri" data-x="fdone">Finished it</button><button data-x="fmore">10 more minutes</button><button data-x="fstop">Stop here</button></div>
+</div></div>
+<div id="modal" role="dialog" aria-modal="true" hidden><form id="mb"></form></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d||1)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)},today=()=>ds(new Date());
+const monday=()=>{const t=today();return addD(t,-((pd(t).getDay()+6)%7))};
+const fd=s=>pd(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const N=v=>{const m=String(v||'').replace(/[₦,\s]/g,'').match(/^(-?\d*\.?\d+)([km]?)$/i);return m?Math.round(m[1]*({k:1e3,m:1e6}[m[2].toLowerCase()]||1)):NaN};
+const naira=n=>(n<0?'-':'')+'₦'+Math.abs(Math.round(n)).toLocaleString('en-NG');
+const okUrl=u=>/^https:\/\//i.test(String(u||''));
+
+/* ---------- content ---------- */
+const TRACKER='https://claude.ai/artifact/GECy6WjvsvUVLbsM1trHh3';
+const SLOTS={hired:'Get hired',paid:'Get paid',strong:'Get stronger'};
+const IDEAS={
+hired:['Send one tailored application to a company that hires from Nigeria or worldwide','Message one engineer at a company you want and ask one specific question about their work','Rewrite one CV bullet around an incident you led: what broke, what you did, what changed','Ask one former colleague or manager for a single introduction','Find three open roles that accept your location and add them to Pipeline','Tell one interview story out loud, timed to two minutes','Add a short write-up with a diagram and numbers to one GitHub project'],
+paid:['List five people or businesses you know who already pay for software','Offer one person a small fixed-price backend job: one problem, one price, one week','Write a one-page offer: the problem you fix, what they get, the price, the time','Find one contract posting you could deliver in two weeks and reply to it','Check in with one past client or contact and ask what is breaking right now','List this month\u2019s bills and cancel or cut one','Turn one tool you built after hours into a service someone could buy'],
+strong:['Do today\u2019s drills in your training tracker','Do today\u2019s drills in your training tracker','Do today\u2019s drills in your training tracker']};
+const KINDS={job:'Job',client:'Client',person:'Contact',school:'School'},PLUR={job:'Jobs',client:'Clients',person:'Contacts',school:'Schools'};
+const STAGES=['To do','Sent','Talking','Offer','Won','Closed'],OPEN=s=>!['Won','Closed'].includes(s);
+const READY=[['While you are still paid',[
+['contract','Find your contract and write down the notice period and anything it says on redundancy pay','The Labour Act mainly protects manual and clerical workers. For an engineer, the contract usually decides.'],
+['papers','Save your own papers somewhere personal','Offer letter, contract, payslips, reviews. Leave company documents and code where they are.'],
+['wins','Write down your results while you can still check them','Incidents led, minutes saved, scripts shipped. Keep out anything confidential.'],
+['pension','Find your pension PIN, your administrator and your balance',''],
+['refs','Ask two colleagues for a LinkedIn recommendation','Easier to ask now than after an announcement.'],
+['health','Find out when work health cover would end, and use it before then',''],
+['accounts','Move personal accounts off your work email and phone',''],
+['cuts','Write the list of bills you would cut first','Then try the smaller number on the Money tab.']]],
+['The day it happens',[
+['sign','Sign nothing that day. Ask for time to read it',''],
+['ask','Ask in writing for your last day, notice pay, unused leave, redundancy pay and final pay date',''],
+['letter','Get your disengagement letter and a reference','Keep the letter safe. Your pension administrator may ask for it.'],
+['kit','Return equipment and get a written receipt','']]],
+['The first two weeks',[
+['budget','Switch to the smaller budget and update the Money tab',''],
+['tell','Message everyone in Pipeline with one specific ask',''],
+['hours','Set work hours for the search and raise your weekly targets','Your days free up, so use the best four hours of each one.'],
+['rsa','Put a date in your calendar four months after your last day','If you are under 50 and still out of work then, you can apply for up to 25% of your retirement savings account.']]]];
+const DEF={spend:0,save:0,stop:'',goal:6,why:'',tj:5,tp:3,tc:2};
+
+/* ---------- storage ---------- */
+const S={leads:{},funds:{},days:{},meta:{}},COLS=Object.keys(S),LK='runway-local';
+let DB=null,mode='loading',view='today',filt='all',extra=0,trim=0,MOD=null,onSave=null,pending=null;const loaded=new Set(),chain={};
+const ready=()=>mode==='local'||loaded.size===COLS.length;
+let nt;function note(t,ms){const n=$('#note');n.textContent=t||'';n.hidden=!t;clearTimeout(nt);if(ms)nt=setTimeout(()=>note(''),ms)}
+function put(c,id,data){
+  if(!ready()){note('Still syncing. Try again in a few seconds.');return false}
+  S[c]={...S[c]};if(data)S[c][id]=data;else delete S[c][id];render();
+  if(mode==='db'){const k=c+'/'+id,r=()=>DB.collection(c).doc(id);chain[k]=(chain[k]||Promise.resolve()).then(()=>data?r().set(data):r().delete()).catch(e=>note('That change did not save ('+(e&&e.code||'error')+'). Try again.'))}
+  else try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){note('This phone did not save that change. Save a backup and check your storage.')}
+  return true}
+const cfg=()=>({...DEF,...(S.meta.settings||{})}),setCfg=o=>put('meta','settings',{...(S.meta.settings||{}),...o});
+const day=(d=today())=>({three:{},m:0,park:[],...(S.days[d]||{})}),setDay=o=>put('days',today(),{...day(),...o});
+const list=c=>Object.entries(S[c]).map(([id,x])=>({id,...x}));
+
+/* ---------- money ---------- */
+const mi=s=>{const[y,m]=s.split('-').map(Number);return y*12+m-1},mname=(i,o)=>new Date(Math.floor(i/12),i%12,1).toLocaleDateString('en-GB',o);
+function balance(){let b=0,any=false;for(const f of list('funds').sort((a,b)=>a.t-b.t)){any=true;b=f.k==='set'?f.a:b+f.a}return any?b:null}
+function calc(x=0,t=0){
+  const c=cfg(),now=mi(today()),stop=c.stop?mi(c.stop):now-1,b=balance(),thisM=today().slice(0,7);
+  const put1=list('funds').some(f=>f.k==='add'&&f.a>0&&f.d.startsWith(thisM));
+  const n=Math.max(0,stop-now+1-(put1?1:0)),cut=c.spend*t/100,at=(b||0)+n*(c.save+x+cut),net=c.spend-cut-x;
+  return{b,now,stop:Math.max(stop,now-1),n,at,net,known:b!==null&&c.spend>0,months:net<=0?Infinity:Math.max(0,at/net),c}}
+const until=r=>r.months===Infinity?null:mname(r.stop+1+Math.floor(r.months),{month:'long',year:'numeric'});
+const mo=n=>n===Infinity?'no limit':(Math.round(n*10)/10)+(Math.round(n*10)===10?' month':' months');
+function strip(r){
+  let h='';const pays=Math.max(0,Math.min(10,r.stop-r.now+1)),sv=r.known?Math.min(10-pays,r.months):0;
+  for(let i=0;i<10;i++){const k=i-pays;h+='<div>'+(k<0?'<i class="pay" style="width:100%"></i>':`<i class="sav" style="width:${Math.round(Math.max(0,Math.min(1,sv-k))*100)}%"></i>`)+'</div>'}
+  const lab=[];if(pays)lab.push(`<span style="grid-column:span ${pays};color:#fff">Pay</span>`);const sc=Math.min(10-pays,Math.max(2,Math.ceil(sv)));if(sv>0&&sc>0)lab.push(`<span style="grid-column:span ${sc};color:#ffc0a8">Savings</span>`);
+  return`<div class="strip" role="img" aria-label="Pay expected for ${pays} months, then savings for ${esc(r.known?mo(r.months):'an unknown time')}"><svg class="plane" viewBox="0 0 46 32" aria-hidden="true"><path d="M2 8l5-1 6 8 11 1L15 3l5-1 14 14 7 1q4 1 4 4t-5 3H16q-6 0-9-5z" fill="#fff"/><path d="M18 21h12l-12 8h-5z" fill="#b9c9f7"/></svg><div class="cells">${h}</div><div class="mons">${Array.from({length:10},(_,i)=>`<span>${mname(r.now+i,{month:'short'}).slice(0,3)}</span>`).join('')}</div><div class="keys">${lab.join('')}</div></div>`}
+function hero(){
+  const r=calc(),c=r.c,left=r.stop-r.now+1,T={pipeline:['Pipeline','Everyone and everything that could lead to income, with the next step on each.'],ready:['If the layoff happens','Do the first list now and the rest gets easier.']}[view];
+  if(T){$('#hd').textContent=T[0];$('#sub').textContent=T[1];$('#strip').innerHTML='';return}
+  if(!ready()){$('#hd').textContent='My runway';$('#sub').textContent='Loading your numbers…';$('#strip').innerHTML='';return}
+  let a,b,btn='';
+  if(!r.known){a=c.stop?(left>0?'Pay may stop after '+mname(r.stop,{month:'long'}):'See how long you are covered'):'See how long you are covered';b=r.b===null?'Add what you have saved so far to see how long it would last.':'Add your monthly spending to see how long your savings would last.';btn=`<button data-x="open" data-id="${r.b===null?'balance':'plan'}">${r.b===null?'Add my savings':'Add my spending'}</button>`}
+  else if(r.months===Infinity){a='Your other income covers you';b='Nothing comes out of savings.'}
+  else{a='Covered until '+until(r);b=(left>0?`If pay stops after ${mname(r.stop,{month:'long'})}, you would have ${naira(r.at)}: ${mo(r.months)} of spending.`:`${naira(r.at)} saved is ${mo(r.months)} of spending.`)}
+  $('#hd').textContent=a;$('#sub').textContent=b;$('#strip').innerHTML=strip(r)+btn}
+
+/* ---------- today ---------- */
+const due=k=>list('leads').filter(l=>k.includes(l.k)&&OPEN(l.s)&&l.due&&l.due<=today()).sort((a,b)=>a.due.localeCompare(b.due))[0];
+function task(s){const got=day().three[s];if(got&&got.t)return got;
+  const T=today(),w=pd(T).getDay(),n=Math.round(pd(T)/864e5),l=s==='hired'?due(['job','person']):s==='paid'?due(['client']):w===6?due(['school']):null;
+  if(l)return{t:l.n+': '+(l.nx||'follow up'),lead:l.id};
+  if(s==='strong'&&w===0)return{t:'Review your week and choose next week\u2019s one priority'};
+  if(s==='strong'&&w===6)return{t:'Move one master\u2019s application forward by a step'};
+  return{t:IDEAS[s][n%IDEAS[s].length]}}
+const keep=(s,o)=>setDay({three:{...day().three,[s]:{...task(s),...o}}});
+const wk=()=>{const m=monday(),c={job:0,person:0,client:0,school:0};let min=0,wins=[];for(const l of list('leads'))for(const t of l.log||[])if(t>=m)c[l.k]++;for(const[d,x]of Object.entries(S.days))if(d>=m){min+=x.m||0;for(const s of Object.keys(SLOTS))if(x.three&&x.three[s]&&x.three[s].done)wins.push([d,x.three[s].t])}return{c,min,wins:wins.sort((a,b)=>a[0].localeCompare(b[0]))}};
+const goal=(n,a,b,u='')=>`<div class="goal"><b>${n}</b><b>${a}${u} of ${b}${u}</b><div class="bar"><i style="width:${Math.min(100,b?a/b*100:0)}%"></i></div></div>`;
+function vToday(){
+  const c=cfg(),keys=Object.keys(SLOTS),first=keys.find(s=>!task(s).done),d=day();let h=`<h2>${first?'Do this now':'All three done'}</h2>`;
+  if(first){const t=task(first);h+=`<div class="card now"><span class="slot">${SLOTS[first]}</span><h3>${esc(t.t)}</h3><div class="row"><button class="pri grow" data-x="go" data-id="${first}" data-n="25">Focus for 25 min</button><button data-x="go" data-id="${first}" data-n="50">50 min</button></div><div class="row" style="margin-top:6px"><button class="txt" data-x="done" data-id="${first}">Mark done</button><button class="txt" data-x="swap" data-id="${first}">Swap</button><button class="txt" data-x="open" data-id="task" data-a="${first}">Write my own</button>${/training tracker/.test(t.t)?`<a href="${TRACKER}">Open tracker</a>`:''}</div></div>`}
+  else h+='<p>That is a full day. Close the app and rest.</p>';
+  const rest=keys.filter(s=>s!==first);
+  h+=(first?'<h2>Then</h2><p class="mute sm">One finished task is a good day. Three is a great one.</p>':'')+rest.map(s=>{const t=task(s);return`<div class="item ${t.done?'done':''}"><span class="slot">${SLOTS[s]}</span><h3>${esc(t.t)}</h3><div class="row">${t.done?`<button class="txt" data-x="undo" data-id="${s}">Not done after all</button>`:`<button class="txt" data-x="go" data-id="${s}" data-n="25">Start</button><button class="txt" data-x="done" data-id="${s}">Mark done</button><button class="txt" data-x="swap" data-id="${s}">Swap</button><button class="txt" data-x="open" data-id="task" data-a="${s}">Write my own</button>`}</div></div>`}).join('');
+  h+=`<h2>Why you are doing this</h2><div class="card"><h3>${esc(c.why||'One honest sentence. You will see it every time you start a focus session.')}</h3><button class="txt" data-x="open" data-id="why">${c.why?'Change it':'Write it'}</button></div>`;
+  if(d.park.length)h+=`<h2>Parked while you focused</h2>`+d.park.map((p,i)=>`<div class="item row"><span class="grow">${esc(p)}</span><button class="txt" data-x="unpark" data-id="${i}">Clear</button></div>`).join('');
+  const w=wk();
+  h+=`<h2>This week</h2>${goal('Job applications and follow-ups',w.c.job,c.tj)}${goal('People messaged',w.c.person,c.tp)}${goal('Client offers and follow-ups',w.c.client,c.tc)}<p><b>${(w.min/60).toFixed(1).replace('.0','')} hours</b> of focus so far.</p>`;
+  h+=w.wins.length?`<h2>What you finished</h2>`+w.wins.map(x=>`<div class="item"><b>${esc(fd(x[0]))}</b><br>${esc(x[1])}</div>`).join(''):'';
+  return h+`<div class="row" style="margin-top:18px"><button data-x="sum">Copy week for Claude</button><button class="txt" data-x="open" data-id="targets">Change weekly targets</button></div>`}
+
+/* ---------- pipeline ---------- */
+function vPipe(){
+  const T=today(),all=list('leads'),L=all.filter(l=>filt==='all'||l.k===filt),op=L.filter(l=>OPEN(l.s)).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),cl=L.filter(l=>!OPEN(l.s));
+  const card=l=>`<div class="card"><div class="row"><span class="slot grow">${KINDS[l.k]} · ${esc(l.s)}</span>${OPEN(l.s)&&l.due?`<span class="sm ${l.due<=T?'late':'mute'}">${l.due<T?'Overdue, ':''}${l.due===T?'Today':esc(fd(l.due))}</span>`:''}</div><h3 style="margin:4px 0">${esc(l.n)}</h3>${l.w?`<p class="sm mute">${esc(l.w)}</p>`:''}${l.nx&&OPEN(l.s)?`<p><b>Next:</b> ${esc(l.nx)}</p>`:''}<div class="row">${OPEN(l.s)?`<button class="pri" data-x="open" data-id="did" data-a="${esc(l.id)}">Did it</button>`:''}${okUrl(l.u)?`<a href="${esc(l.u)}">Open link</a>`:''}<button class="txt" data-x="open" data-id="lead" data-a="${esc(l.id)}">Edit</button></div></div>`;
+  return`<div class="row" style="margin-top:20px"><button class="pri grow" data-x="open" data-id="lead">Add a lead</button></div><div class="chips" style="margin-top:12px">${['all',...Object.keys(KINDS)].map(k=>`<button data-x="filt" data-id="${k}" aria-pressed="${filt===k}">${k==='all'?'All':PLUR[k]} ${k==='all'?all.length:all.filter(l=>l.k===k).length}</button>`).join('')}</div>${op.length?op.map(card).join(''):'<p class="card">Nothing open here. Add a job you want, a person who could introduce you, or someone with a problem you could fix for money.</p>'}${cl.length?`<h2>Finished</h2>${cl.map(card).join('')}`:''}`}
+
+/* ---------- money view ---------- */
+function whatIf(){const a=calc(),b=calc(extra,trim),g=(b.months===Infinity||a.months===Infinity)?null:b.months-a.months;
+  return!a.known?'Add your savings and spending first.':b.months===Infinity?'Your extra income would cover everything. Savings stay untouched.':extra||trim?`Covered until ${until(b)}, ${mo(g)} longer.`:'Move a slider to see the difference.'}
+function vMoney(){
+  const r=calc(),c=r.c,need=r.net>0?c.goal*c.spend-r.at:0,per=r.n?need/r.n+c.save:0;
+  let h=`<h2>Your numbers</h2><div class="two"><div class="card"><div class="big">${r.b===null?'Not set':naira(r.b)}</div>Saved now</div><div class="card"><div class="big">${c.spend?naira(c.spend):'Not set'}</div>Spent each month</div></div><div class="row"><button class="pri grow" data-x="open" data-id="add">Add to savings</button><button data-x="open" data-id="balance">${r.b===null?'Set savings':'Correct total'}</button><button data-x="open" data-id="plan">Edit plan</button></div>`;
+  if(r.known)h+=`<h2>To cover ${c.goal} months</h2><p>${need<=0?`You are on course for it, with ${naira(-need)} to spare.`:r.n?`Save ${naira(per)} in each of the ${r.n} payday${r.n===1?'':'s'} left. Your plan now is ${naira(c.save)}.`:`You are ${naira(need)} short.`}</p><div class="bar"><i style="width:${Math.max(0,Math.min(100,r.at/(c.goal*c.spend)*100))}%"></i></div>`;
+  h+=`<h2>What would help most?</h2><label for="wx">Extra income each month: <b id="wxv">${naira(extra)}</b></label><input id="wx" type="range" min="0" max="1000000" step="25000" value="${extra}"><label for="wt">Spend less: <b id="wtv">${trim}%</b></label><input id="wt" type="range" min="0" max="50" step="5" value="${trim}"><p class="card"><b id="wr" role="status">${whatIf()}</b></p><p class="sm mute">Assumes you start this month and keep the difference. Exchange rates and price rises are not included.</p>`;
+  const F=list('funds').sort((a,b)=>b.t-a.t);
+  if(F.length)h+=`<h2>History</h2>`+F.map(f=>`<div class="item row"><span class="grow"><b>${f.k==='set'?'Total set to ':f.a<0?'Took out ':'Added '}${naira(f.k==='set'?f.a:Math.abs(f.a))}</b><br><span class="sm mute">${esc(fd(f.d))}${f.n?' · '+esc(f.n):''}</span></span><button class="txt" data-x="fdel" data-id="${esc(f.id)}">Remove</button></div>`).join('');
+  return h}
+function vReady(){const R=S.meta.ready||{};return READY.map(([t,L])=>`<h2>${t}</h2><p class="mute sm">${L.filter(x=>R[x[0]]).length} of ${L.length} done</p>`+L.map(([id,a,b])=>`<label class="tick"><input type="checkbox" data-r="${id}" ${R[id]?'checked':''}><span><b>${a}</b>${b?`<br><span class="mute">${b}</span>`:''}</span></label>`).join('')).join('')+`<p class="sm mute" style="margin-top:18px">General information, not legal advice. Sources: <a href="https://businessday.ng/news/legal-business/article/redundancy-procedure-under-nigerian-labour-law/">redundancy under the Labour Act</a> and <a href="https://www.thisdaylive.com/2023/01/16/pencom-cushions-unemployment-as-40646-rsa-holders-accessed-n26-9bn-in-2022">pension access after job loss</a>. Check the current pension rules with your administrator.</p><h2>Your data</h2><p>Everything is stored only on this phone. Save a backup now and then.</p><div class="row"><button data-x="backup">Save a backup</button><button data-x="open" data-id="restore">Restore a backup</button></div>`}
+
+function render(){hero();document.querySelectorAll('nav button').forEach(b=>b.dataset.id===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('#view').innerHTML=ready()?({today:vToday,pipeline:vPipe,money:vMoney,ready:vReady})[view]():'';if(pending&&ready()){const p=pending;pending=null;open_(p.k,p.a);for(const[i,v]of Object.entries(p.v)){const e=document.getElementById(i);if(e)e.value=v}}}
+
+/* ---------- forms ---------- */
+const val=id=>(document.getElementById(id)?.value||'').trim(),fi=(id,l,v='',x='')=>`<label for="${id}">${l}</label><input id="${id}" autocomplete="off" value="${esc(v)}" ${x}>`;
+const sel=(id,l,o,v)=>`<label for="${id}">${l}</label><select id="${id}">${o.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${t}</option>`).join('')}</select>`;
+const bad=t=>{$('#err').textContent=t;return false},MONEY='inputmode="text" placeholder="250k or 250,000"';
+const FORMS={
+balance:()=>['What have you saved so far?',fi('m1','Total you could live on',balance()??'',MONEY)+'<p class="sm mute">Count only money you can reach. Type 250k, 1.2m or the full number.</p>',()=>{const a=N(val('m1'));return a>=0?put('funds',uid(),{k:'set',a,d:today(),t:Date.now()}):bad('Enter an amount, such as 250k.')}],
+add:()=>['Add to savings',fi('m1','Amount','',MONEY)+fi('m2','Where from (optional)','','placeholder="Salary, freelance job"')+'<p class="sm mute">Took money out? Put a minus in front.</p>',()=>{const a=N(val('m1'));return a?put('funds',uid(),{k:'add',a,n:val('m2'),d:today(),t:Date.now()}):bad('Enter an amount, such as 100k.')}],
+plan:()=>{const c=cfg();return['Your plan',fi('p1','Spending each month',c.spend||'',MONEY)+fi('p2','Saving each month until pay stops',c.save||'',MONEY)+fi('p3','Last month you expect to be paid',c.stop,'type="month"')+fi('p4','Months you want covered',c.goal,'type="number" min="1" max="36"'),()=>{const a=N(val('p1')),b=val('p2')?N(val('p2')):0;if(!(a>0))return bad('Enter your monthly spending.');if(!(b>=0))return bad('Check the saving amount.');const s=val('p3');if(s&&!/^\d{4}-\d\d$/.test(s))return bad('Write the month as 2027-03.');return setCfg({spend:a,save:b,stop:s,goal:Math.max(1,+val('p4')||6)})}]},
+why:()=>['Why you are doing this',`<label for="w1">One sentence, in your own words</label><textarea id="w1">${esc(cfg().why)}</textarea>`,()=>setCfg({why:val('w1')})],
+targets:()=>{const c=cfg();return['Weekly targets',fi('t1','Job applications and follow-ups',c.tj,'type="number" min="0"')+fi('t2','People messaged',c.tp,'type="number" min="0"')+fi('t3','Client offers and follow-ups',c.tc,'type="number" min="0"'),()=>setCfg({tj:+val('t1')||0,tp:+val('t2')||0,tc:+val('t3')||0})]},
+task:s=>[SLOTS[s]+' today',fi('k1','One thing you can finish in a sitting',task(s).t),()=>val('k1')?setDay({three:{...day().three,[s]:{t:val('k1')}}}):bad('Write the task.')],
+lead:id=>{const l=S.leads[id]||{k:filt==='all'?'job':filt,s:'To do',due:today()};return[id?'Edit lead':'Add a lead',sel('l0','Kind',Object.entries(KINDS),l.k)+fi('l1','Name',l.n,'placeholder="Company, person or school"')+fi('l2','Role, project or note',l.w)+fi('l3','Next step',l.nx,'placeholder="Send tailored CV"')+fi('l4','Do it by',l.due,'type="date"')+fi('l5','Link (optional)',l.u,'type="url" placeholder="https://"')+sel('l6','Stage',STAGES.map(s=>[s,s]),l.s)+(id?`<button type="button" class="txt" data-x="ldel" data-id="${esc(id)}">Remove this lead</button>`:''),()=>{if(!val('l1'))return bad('Add a name.');const s=val('l6'),log=l.log||[];return put('leads',id||uid(),{...l,k:val('l0'),n:val('l1'),w:val('l2'),nx:val('l3'),due:val('l4'),u:val('l5'),s,d:l.d||today(),log:!id&&s!=='To do'?[today()]:log})}]},
+did:id=>{const l=S.leads[id];return l&&[l.n,'<p>Counted towards this week. What happens next?</p>'+fi('l3','Next step','Follow up if there is no reply')+fi('l4','Do it by',addD(today(),7),'type="date"')+sel('l6','Stage now',STAGES.map(s=>[s,s]),l.s==='To do'?'Sent':l.s),()=>put('leads',id,{...l,nx:val('l3'),due:val('l4'),s:val('l6'),log:[...(l.log||[]),today()]})]},
+restore:()=>['Restore a backup','<p>This replaces what is in the app now.</p><label for="b1">Choose the backup file</label><input id="b1" type="file" accept=".json,application/json,text/plain"><label for="b2">Or paste the backup text</label><textarea id="b2"></textarea>',()=>{const go=t=>{let j;try{j=JSON.parse(t)}catch(e){return bad('That is not a backup from this app.')}if(!j||COLS.some(c=>!j[c]||typeof j[c]!=='object'))return bad('That is not a backup from this app.');for(const c of COLS)S[c]=j[c];try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){return bad('This phone would not save it.')}close();render();note('Backup restored.',4000);scrollTo(0,0)};const f=$('#b1').files[0];if(f)f.text().then(go);else go(val('b2'));return false}],
+copy:t=>['Copy this','<label for="c1">Select the text and copy it</label><textarea id="c1" readonly style="min-height:240px">'+esc(t)+'</textarea>',null]};
+function open_(k,a){const f=FORMS[k](a);if(!f)return;MOD={k,a};onSave=f[2];$('#mb').innerHTML=`<h2>${esc(f[0])}</h2>${f[1]}<p id="err" class="late" role="alert"></p><div class="row" style="justify-content:flex-end"><button type="button" data-x="close">Close</button>${onSave?'<button class="pri">Save</button>':''}</div>`;$('#modal').hidden=false;$('#mb').querySelector('input,textarea,select')?.focus()}
+function close(){$('#modal').hidden=true;MOD=onSave=null}
+$('#mb').addEventListener('submit',e=>{e.preventDefault();if(onSave&&onSave()!==false)close()});
+
+/* ---------- focus ---------- */
+let F=null,AC=null,rang=false;try{F=JSON.parse(localStorage.getItem('runway-focus')||'null')}catch(e){}
+const saveF=()=>{try{F?localStorage.setItem('runway-focus',JSON.stringify(F)):localStorage.removeItem('runway-focus')}catch(e){}};
+function beep(){try{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=660;g.gain.setValueAtTime(.2,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+1.2);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+1.2)}catch(e){}}
+function tick(){const b=$('#focus');b.hidden=!F;if(!F)return;const left=Math.max(0,Math.ceil((F.end-Date.now())/1000)),tot=(F.end-F.s)/1000;
+  $('#ft').textContent=F.t;$('#clock').textContent=p2(Math.floor(left/60))+':'+p2(left%60);$('#fbar').style.width=(100-left/tot*100)+'%';
+  const y=cfg().why;$('#fw').textContent=left?(y?'For this: '+y:'Only this until the clock runs out.'):'Time is up. Did you finish it?';if(!left&&!rang){rang=true;beep()}}
+setInterval(tick,500);
+let WL=null;async function wake(){try{if(F&&!WL&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null});if(!F)WL.release()}else if(!F&&WL)await WL.release()}catch(e){}}
+document.addEventListener('visibilitychange',wake);
+function endF(done){if(!ready()){$('#fp').textContent='Still syncing. Try again in a few seconds.';return}const m=Math.max(0,Math.round((Math.min(Date.now(),F.end)-F.s)/6e4)),d0=F.d,x=day(d0),t=x.three[F.slot]||{t:F.t};
+  if(!put('days',d0,{...x,m:(x.m||0)+m,three:{...x.three,[F.slot]:{...t,done:done||!!t.done}}}))return;const lead=t.lead;F=null;saveF();tick();wake();note(done?`Done, with ${m} minutes of focus.`:`${m} minutes logged. It is still here when you are ready.`,5000);if(done&&lead&&S.leads[lead])open_('did',lead)}
+$('#parkf').addEventListener('submit',e=>{e.preventDefault();const v=val('park');if(!v)return;if(setDay({park:[...day().park,v]})===false){$('#fp').textContent='Still syncing. Try again in a few seconds.';return}$('#park').value='';$('#fp').textContent='Parked. Back to it.'});
+
+/* ---------- summary and events ---------- */
+function summary(){const w=wk(),c=cfg(),r=calc(),T=today();return[`My week from ${monday()}`,r.known?`Runway: ${mo(r.months)} after pay stops${until(r)?', to '+until(r):''}. Saved ${naira(r.b)}, spending ${naira(c.spend)} a month.`:'Runway: numbers not complete yet.',`Applications and follow-ups ${w.c.job}/${c.tj}, people ${w.c.person}/${c.tp}, clients ${w.c.client}/${c.tc}, focus ${(w.min/60).toFixed(1)} h.`,'','Finished:',...(w.wins.length?w.wins.map(x=>'- '+x[1]):['- nothing marked done']),'','Open pipeline:',...list('leads').filter(l=>OPEN(l.s)).map(l=>`- ${KINDS[l.k]}: ${l.n}${l.w?' ('+l.w+')':''}, ${l.s}, next: ${l.nx||'none'}${l.due?' by '+l.due:''}${l.due&&l.due<T?' (overdue)':''}`),'','Look at this honestly. What is working, what am I avoiding, and what is the one priority for next week?'].join('\n')}
+async function saveFile(){const t=JSON.stringify(S),f=new File([t],'my-runway-backup-'+today()+'.json',{type:'application/json'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+async function copy(t,m){try{await navigator.clipboard.writeText(t);note(m,4000);scrollTo(0,0)}catch(e){open_('copy',t)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b){if(e.target.id==='modal')close();return}const{x,id,a,n}=b.dataset;
+  if(x==='nav'){view=id;try{history.replaceState(null,'','#'+id)}catch(_){}render();scrollTo(0,0)}
+  else if(x==='open')open_(id,a);else if(x==='close')close();
+  else if(x==='filt'){filt=id;render()}
+  else if(x==='go'){const t=task(id);if(!keep(id,{}))return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(_){}rang=false;F={slot:id,t:t.t,d:today(),s:Date.now(),end:Date.now()+n*6e4};saveF();$('#fp').textContent='';tick();wake()}
+  else if(x==='done'){const l=task(id).lead;if(keep(id,{done:true})&&l&&S.leads[l])open_('did',l)}
+  else if(x==='undo')keep(id,{done:false});
+  else if(x==='swap'){const I=[...IDEAS[id]].concat(id==='strong'?['Move one master\u2019s application forward by a step','Write a short post about one thing you fixed this week','Read one good incident write-up and note what you would have done']:[]);setDay({three:{...day().three,[id]:{t:I[(I.lastIndexOf(task(id).t)+1)%I.length]}}})}
+  else if(x==='unpark')setDay({park:day().park.filter((_,i)=>i!==+id)});
+  else if(x==='fdone')endF(true);else if(x==='fstop')endF(false);
+  else if(x==='fmore'){const now=Date.now();if(F.end<now){F.s+=now-F.end;F.end=now}F.end+=6e5;rang=false;saveF();tick()}
+  else if(x==='ldel'){if(b.dataset.sure){close();put('leads',id,null)}else{b.dataset.sure=1;b.textContent='Tap again to remove it for good'}}
+  else if(x==='fdel'){if(b.dataset.sure)put('funds',id,null);else{b.dataset.sure=1;b.textContent='Tap again'}}
+  else if(x==='sum')copy(summary(),'Copied. Paste it into a chat with Claude.');else if(x==='backup')saveFile()});
+document.addEventListener('input',e=>{if(e.target.id==='wx'||e.target.id==='wt'){extra=+$('#wx').value;trim=+$('#wt').value;$('#wxv').textContent=naira(extra);$('#wtv').textContent=trim+'%';$('#wr').textContent=whatIf()}});
+document.addEventListener('change',e=>{const r=e.target.dataset&&e.target.dataset.r;if(r&&put('meta','ready',{...(S.meta.ready||{}),[r]:e.target.checked})===false)e.target.checked=!e.target.checked});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MOD)close()});
+const route=()=>{const v=location.hash.slice(1);if(['today','pipeline','money','ready'].includes(v))view=v};addEventListener('hashchange',()=>{route();render()});
+let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();render()}},60000);
+
+if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
+/* ---------- boot ---------- */
+function start(d){d=d||{};if(d.view)view=d.view;else route();if(d.mod)pending={...d.mod,v:d.v||{}};if(d.extra)extra=d.extra;if(d.trim)trim=d.trim;render();tick()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({view,extra,trim,mod:MOD,v:MOD?Object.fromEntries([...$('#mb').querySelectorAll('input,select,textarea')].map(e=>[e.id,e.value])):{}}));
+hot?.ready?hot.ready(start):start(hot?.data);
+(async()=>{
+  const slow=setTimeout(()=>{if(!ready())note('Still connecting to your saved data. It will appear here once it loads.')},10000);
+  let db=null;try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){}
+  if(!db){clearTimeout(slow);mode='local';try{const j=JSON.parse(localStorage.getItem(LK)||'null');if(j)for(const c of COLS)S[c]=j[c]||{}}catch(e){}render();return}
+  DB=db;mode='db';
+  for(const c of COLS)db.collection(c).onSnapshot(s=>{const o={};for(const d of s.docs)o[d.id]=d.data();const was=ready();S[c]=o;if(!s.metadata.fromCache)loaded.add(c);if(ready()){clearTimeout(slow);if(!was)note('')}render()},er=>{clearTimeout(slow);note('Sync stopped ('+(er&&er.code||'error')+'). Reload the page in a moment.')});
+})();
+}
+</script>
+</body>
+</html>
